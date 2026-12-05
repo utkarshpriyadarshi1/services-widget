@@ -5,6 +5,8 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
+    "server": "node server.js",
+    "test": "node test-suite.js",
     "predist": "node generate-cert.js",
     "prebuild": "node generate-cert.js",
     "dist": "electron-builder --win",
@@ -56,6 +58,8 @@
       "main.js",
       "preload.js",
       "logger.js",
+      "health-metrics.js",
+      "tiers.js",
       "index.html",
       "index.css",
       "renderer.js",

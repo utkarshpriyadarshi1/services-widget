@@ -4,14 +4,25 @@ const os = require('os');
 const path = require('path');
 const fs = require('fs');
 const logger = require('./logger');
+const { HealthMetricsCollector } = require('./health-metrics');
+const tiers = require('./tiers');
+const pkg = require('./package.json');
+
+const healthCollector = new HealthMetricsCollector({
+  name: pkg.productName || 'ServicePulse',
+  version: pkg.version,
+  mode: 'desktop'
+});
 
 // Global Error Handlers
 process.on('uncaughtException', (error) => {
   logger.logError('Uncaught Exception in Main Process', error);
+  healthCollector.recordError(error && error.message ? error.message : 'Uncaught Exception');
 });
 
 process.on('unhandledRejection', (reason) => {
   logger.logError('Unhandled Promise Rejection in Main Process', reason);
+  healthCollector.recordError(reason && reason.message ? reason.message : String(reason));
 });
 
 // Prevent multiple instances
@@ -372,13 +383,16 @@ ipcMain.on('minimize-app', () => {
 });
 
 ipcMain.handle('get-stats', async () => {
+  const start = Date.now();
   const cpu = await getCPUUsage();
   const memory = getMemoryUsage();
   const uptime = getSystemUptime();
+  healthCollector.recordRequest('ipc:get-stats', Date.now() - start, false);
   return { cpu, memory, disk: lastDiskStats, uptime };
 });
 
 ipcMain.handle('get-services', async () => {
+  const start = Date.now();
   const [services, stats] = await Promise.all([
     fetchServicesRaw(),
     fetchServiceStats()
@@ -404,10 +418,14 @@ ipcMain.handle('get-services', async () => {
     }
   });
 
+  const duration = Date.now() - start;
+  healthCollector.recordServicePoll(services, duration);
+  healthCollector.recordRequest('ipc:get-services', duration, false);
   return services;
 });
 
 ipcMain.handle('execute-action', async (event, { name, displayName, action, param }) => {
+  const start = Date.now();
   logger.logInfo(`Executing service action: ${action} on service '${name}' (${displayName})${param ? ' with parameter: ' + param : ''}`);
   return new Promise((resolve) => {
     let cmd = '';
@@ -423,16 +441,64 @@ ipcMain.handle('execute-action', async (event, { name, displayName, action, para
     }
 
     exec(`powershell -NoProfile -ExecutionPolicy Bypass -Command "${cmd}"`, (err, stdout, stderr) => {
+      const duration = Date.now() - start;
       if (err) {
         const errMsg = stderr ? stderr.trim() : err.message;
         logger.logError(`Service action failed: ${action} on '${name}'`, new Error(errMsg));
+        healthCollector.recordAction(action, false, errMsg);
+        healthCollector.recordRequest('ipc:execute-action', duration, true);
         resolve({ success: false, error: errMsg });
       } else {
         logger.logInfo(`Service action succeeded: ${action} on '${name}'`);
+        healthCollector.recordAction(action, true);
+        healthCollector.recordRequest('ipc:execute-action', duration, false);
         resolve({ success: true });
       }
     });
   });
+});
+
+ipcMain.handle('get-health-metrics', async () => {
+  const start = Date.now();
+  const cpu = await getCPUUsage();
+  const memory = getMemoryUsage();
+  const uptime = getSystemUptime();
+  const systemStats = {
+    cpu,
+    memory,
+    disk: lastDiskStats,
+    uptime,
+    hostname: os.hostname(),
+    cpuCount: os.cpus().length
+  };
+  healthCollector.recordRequest('ipc:get-health-metrics', Date.now() - start, false);
+  return healthCollector.snapshot(systemStats);
+});
+
+ipcMain.handle('get-tiers', () => {
+  return {
+    activeTier: tiers.getActiveTier(),
+    tiers: tiers.getAllTiers()
+  };
+});
+
+ipcMain.handle('set-active-tier', (event, tierId) => {
+  const result = tiers.setActiveTier(tierId);
+  if (result.success) {
+    logger.logInfo(`Active pricing tier switched to: ${result.tier.name}`);
+  }
+  return result;
+});
+
+ipcMain.handle('get-app-info', () => {
+  return {
+    name: pkg.productName || 'ServicePulse',
+    version: pkg.version,
+    platform: process.platform,
+    arch: process.arch,
+    isAdmin,
+    activeTier: tiers.getActiveTier()
+  };
 });
 
 ipcMain.handle('check-admin', async () => {

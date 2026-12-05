@@ -15,29 +15,52 @@
     <!-- Header -->
     <header class="widget-header">
       <div class="header-main">
-        <span class="header-title">ServicePulse</span>
+        <div class="header-brand">
+          <span class="header-title">ServicePulse</span>
+          <button id="tier-pill-btn" class="tier-pill" title="View Pricing Plans">Freemium</button>
+        </div>
         <div class="header-actions">
-          <button id="logs-btn" class="icon-btn logs-btn">
+          <button id="welcome-btn" class="icon-btn welcome-btn" title="Welcome Guide">
+            <i class="fa-solid fa-house"></i>
+          </button>
+          <button id="logs-btn" class="icon-btn logs-btn" title="Open Log File">
             <i class="fa-solid fa-file-shield"></i>
           </button>
-          <button id="pin-btn" class="icon-btn pin-btn active">
+          <button id="pin-btn" class="icon-btn pin-btn active" title="Always on Top">
             <i class="fa-solid fa-thumbtack"></i>
           </button>
-          <button id="refresh-btn" class="icon-btn refresh-btn">
+          <button id="refresh-btn" class="icon-btn refresh-btn" title="Refresh Data">
             <i class="fa-solid fa-arrows-rotate"></i>
           </button>
-          <button id="minimize-btn" class="icon-btn minimize-btn">
+          <button id="minimize-btn" class="icon-btn minimize-btn" title="Minimize">
             <i class="fa-solid fa-minus"></i>
           </button>
-          <button id="exit-btn" class="icon-btn close-btn">
+          <button id="exit-btn" class="icon-btn close-btn" title="Exit">
             <i class="fa-solid fa-xmark"></i>
           </button>
         </div>
       </div>
       <div class="header-sub">
         <span id="uptime-text"><i class="fa-regular fa-clock"></i> Uptime: --</span>
+        <span id="header-health-dot" class="header-health-pill healthy">Healthy</span>
       </div>
     </header>
+
+    <!-- Primary View Navigation -->
+    <nav class="view-nav" aria-label="Primary Views">
+      <button class="view-tab active" data-view="monitor">
+        <i class="fa-solid fa-sliders"></i> Monitor
+      </button>
+      <button class="view-tab" data-view="health">
+        <i class="fa-solid fa-heart-pulse"></i> Health
+      </button>
+      <button class="view-tab" data-view="plans">
+        <i class="fa-solid fa-layer-group"></i> Plans
+      </button>
+      <button class="view-tab" data-view="welcome">
+        <i class="fa-solid fa-sparkles"></i> Welcome
+      </button>
+    </nav>
 
     <!-- Admin Alert Banner -->
     <div id="admin-banner" class="admin-banner hidden">
@@ -49,94 +72,243 @@
       <button id="elevate-btn" class="elevate-btn">Relaunch</button>
     </div>
 
-    <!-- Stats Section -->
-    <section class="stats-section">
-      <!-- CPU Stats Card -->
-      <div class="stat-card">
-        <div class="circular-progress">
-          <svg class="progress-ring" width="54" height="54">
-            <circle class="progress-ring-bg" stroke="#1f293d" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
-            <circle id="cpu-ring" class="progress-ring-fg cpu-fg" stroke="url(#cpuGrad)" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
-            <defs>
-              <linearGradient id="cpuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#818cf8" />
-                <stop offset="100%" stop-color="#c084fc" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div id="cpu-value" class="stat-value">0%</div>
+    <!-- VIEW 1: Monitor (System Stats + Services) -->
+    <div id="view-monitor" class="view-panel active">
+      <!-- Stats Section -->
+      <section class="stats-section">
+        <!-- CPU Stats Card -->
+        <div class="stat-card">
+          <div class="circular-progress">
+            <svg class="progress-ring" width="54" height="54">
+              <circle class="progress-ring-bg" stroke="#1f293d" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
+              <circle id="cpu-ring" class="progress-ring-fg cpu-fg" stroke="url(#cpuGrad)" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
+              <defs>
+                <linearGradient id="cpuGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#818cf8" />
+                  <stop offset="100%" stop-color="#c084fc" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div id="cpu-value" class="stat-value">0%</div>
+          </div>
+          <span class="stat-label"><i class="fa-solid fa-microchip"></i> CPU</span>
         </div>
-        <span class="stat-label"><i class="fa-solid fa-microchip"></i> CPU</span>
-      </div>
 
-      <!-- RAM Stats Card -->
-      <div class="stat-card">
-        <div class="circular-progress">
-          <svg class="progress-ring" width="54" height="54">
-            <circle class="progress-ring-bg" stroke="#1f293d" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
-            <circle id="ram-ring" class="progress-ring-fg ram-fg" stroke="url(#ramGrad)" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
-            <defs>
-              <linearGradient id="ramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#38bdf8" />
-                <stop offset="100%" stop-color="#818cf8" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div id="ram-value" class="stat-value">0%</div>
+        <!-- RAM Stats Card -->
+        <div class="stat-card">
+          <div class="circular-progress">
+            <svg class="progress-ring" width="54" height="54">
+              <circle class="progress-ring-bg" stroke="#1f293d" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
+              <circle id="ram-ring" class="progress-ring-fg ram-fg" stroke="url(#ramGrad)" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
+              <defs>
+                <linearGradient id="ramGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#38bdf8" />
+                  <stop offset="100%" stop-color="#818cf8" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div id="ram-value" class="stat-value">0%</div>
+          </div>
+          <span class="stat-label"><i class="fa-solid fa-memory"></i> RAM</span>
+          <span id="ram-details" class="stat-details">0.0/0.0 GB</span>
         </div>
-        <span class="stat-label"><i class="fa-solid fa-memory"></i> RAM</span>
-        <span id="ram-details" class="stat-details">0.0/0.0 GB</span>
-      </div>
 
-      <!-- Disk Stats Card -->
-      <div class="stat-card">
-        <div class="circular-progress">
-          <svg class="progress-ring" width="54" height="54">
-            <circle class="progress-ring-bg" stroke="#1f293d" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
-            <circle id="disk-ring" class="progress-ring-fg disk-fg" stroke="url(#diskGrad)" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
-            <defs>
-              <linearGradient id="diskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#34d399" />
-                <stop offset="100%" stop-color="#3b82f6" />
-              </linearGradient>
-            </defs>
-          </svg>
-          <div id="disk-value" class="stat-value">0%</div>
+        <!-- Disk Stats Card -->
+        <div class="stat-card">
+          <div class="circular-progress">
+            <svg class="progress-ring" width="54" height="54">
+              <circle class="progress-ring-bg" stroke="#1f293d" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
+              <circle id="disk-ring" class="progress-ring-fg disk-fg" stroke="url(#diskGrad)" stroke-width="4.5" fill="transparent" r="23" cx="27" cy="27"/>
+              <defs>
+                <linearGradient id="diskGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#34d399" />
+                  <stop offset="100%" stop-color="#3b82f6" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <div id="disk-value" class="stat-value">0%</div>
+          </div>
+          <span class="stat-label"><i class="fa-solid fa-hard-drive"></i> Disk C:</span>
+          <span id="disk-details" class="stat-details">0 GB Free</span>
         </div>
-        <span class="stat-label"><i class="fa-solid fa-hard-drive"></i> Disk C:</span>
-        <span id="disk-details" class="stat-details">0 GB Free</span>
-      </div>
-    </section>
+      </section>
 
-    <!-- Services Controls -->
-    <section class="services-section">
-      <!-- Search & Filters -->
-      <div class="controls-bar">
-        <div class="search-box">
-          <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
-          <input type="text" id="search-input" placeholder="Search services..." autocomplete="off" />
-          <button id="clear-search-btn" class="clear-btn hidden">
-            <i class="fa-solid fa-xmark"></i>
+      <!-- Services Controls -->
+      <section class="services-section">
+        <!-- Search & Filters -->
+        <div class="controls-bar">
+          <div class="search-box">
+            <span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" id="search-input" placeholder="Search services..." autocomplete="off" />
+            <button id="clear-search-btn" class="clear-btn hidden">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          
+          <div class="filter-tabs">
+            <button class="filter-tab active" data-filter="all">All</button>
+            <button class="filter-tab" data-filter="running">Running</button>
+            <button class="filter-tab" data-filter="stopped">Stopped</button>
+          </div>
+        </div>
+
+        <!-- Scrollable List -->
+        <div class="services-list-container">
+          <div id="services-list" class="services-list">
+            <div class="loading-state">
+              <i class="fa-solid fa-circle-notch fa-spin loading-spinner"></i>
+              <span>Loading Windows Services...</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- VIEW 2: Application Health Dashboard -->
+    <div id="view-health" class="view-panel">
+      <div class="scroll-panel">
+        <div class="health-banner" id="health-status-card">
+          <div>
+            <div class="health-banner-title">
+              <span id="health-status-badge" class="health-badge healthy">HEALTHY</span>
+              <span id="health-app-version" class="health-meta">v1.0.1</span>
+            </div>
+            <div id="health-runtime-meta" class="health-sub">App Uptime: -- · Node --</div>
+          </div>
+          <button id="export-health-btn" class="mini-action-btn" title="Copy Health JSON">
+            <i class="fa-solid fa-copy"></i> Export
           </button>
         </div>
-        
-        <div class="filter-tabs">
-          <button class="filter-tab active" data-filter="all">All</button>
-          <button class="filter-tab" data-filter="running">Running</button>
-          <button class="filter-tab" data-filter="stopped">Stopped</button>
-        </div>
-      </div>
 
-      <!-- Scrollable List -->
-      <div class="services-list-container">
-        <div id="services-list" class="services-list">
-          <div class="loading-state">
-            <i class="fa-solid fa-circle-notch fa-spin loading-spinner"></i>
-            <span>Loading Windows Services...</span>
+        <div class="health-grid">
+          <div class="health-metric-card">
+            <span class="hm-label">Process RSS</span>
+            <span id="hm-rss" class="hm-value">-- MB</span>
+            <span id="hm-heap" class="hm-sub">Heap: -- / -- MB</span>
+          </div>
+          <div class="health-metric-card">
+            <span class="hm-label">Event Loop Lag</span>
+            <span id="hm-lag" class="hm-value">-- ms</span>
+            <span id="hm-latency" class="hm-sub">Avg IPC: -- ms</span>
+          </div>
+          <div class="health-metric-card">
+            <span class="hm-label">IPC Requests</span>
+            <span id="hm-requests" class="hm-value">0</span>
+            <span id="hm-errors" class="hm-sub">Error rate: 0%</span>
+          </div>
+          <div class="health-metric-card">
+            <span class="hm-label">Services Health</span>
+            <span id="hm-services" class="hm-value">0 / 0</span>
+            <span id="hm-poll" class="hm-sub">Last poll: -- ms</span>
+          </div>
+        </div>
+
+        <div class="health-section-card">
+          <div class="hs-header">
+            <span>Resource &amp; Runtime Pressure</span>
+            <span id="hm-actions-summary" class="hs-sub">0 actions</span>
+          </div>
+          <div class="meter-row">
+            <span>Host CPU</span>
+            <div class="meter-track"><div id="meter-cpu" class="meter-fill cpu"></div></div>
+            <span id="meter-cpu-val">0%</span>
+          </div>
+          <div class="meter-row">
+            <span>Host RAM</span>
+            <div class="meter-track"><div id="meter-ram" class="meter-fill ram"></div></div>
+            <span id="meter-ram-val">0%</span>
+          </div>
+          <div class="meter-row">
+            <span>V8 Heap</span>
+            <div class="meter-track"><div id="meter-heap" class="meter-fill heap"></div></div>
+            <span id="meter-heap-val">0%</span>
+          </div>
+        </div>
+
+        <div class="health-section-card">
+          <div class="hs-header">
+            <span>Recent Application Events / Errors</span>
+            <button id="refresh-health-btn" class="mini-action-btn">
+              <i class="fa-solid fa-rotate"></i> Sync
+            </button>
+          </div>
+          <div id="health-errors-list" class="errors-list">
+            <div class="empty-inline">No errors recorded. Application running smoothly.</div>
           </div>
         </div>
       </div>
-    </section>
+    </div>
+
+    <!-- VIEW 3: Pricing Tiers (Freemium, Basic, Pro, Max) -->
+    <div id="view-plans" class="view-panel">
+      <div class="scroll-panel">
+        <div class="plans-header">
+          <div>
+            <h2 class="plans-title">ServicePulse Plans</h2>
+            <p class="plans-sub">Choose a tier for local or fleet deployments</p>
+          </div>
+          <div class="billing-toggle" role="group" aria-label="Billing Cycle">
+            <button id="bill-monthly-btn" class="bill-btn active" data-cycle="monthly">Monthly</button>
+            <button id="bill-annual-btn" class="bill-btn" data-cycle="annual">Annual</button>
+          </div>
+        </div>
+        <div id="tiers-list" class="tiers-list"></div>
+      </div>
+    </div>
+
+    <!-- VIEW 4: Welcome Page -->
+    <div id="view-welcome" class="view-panel">
+      <div class="scroll-panel">
+        <div class="welcome-hero">
+          <div class="welcome-icon-badge">
+            <i class="fa-solid fa-heart-pulse"></i>
+          </div>
+          <h2 class="welcome-title">Welcome to ServicePulse</h2>
+          <p class="welcome-desc">
+            Real-time Windows system telemetry, instant service control, application health observability, and multi-platform deployment readiness.
+          </p>
+          <div class="welcome-badges">
+            <span id="welcome-version-pill" class="w-pill">v1.0.1</span>
+            <span id="welcome-admin-pill" class="w-pill">Checking Privileges...</span>
+            <span id="welcome-tier-pill" class="w-pill accent">Freemium Tier</span>
+          </div>
+        </div>
+
+        <div class="welcome-features">
+          <div class="wf-item">
+            <i class="fa-solid fa-gauge-high"></i>
+            <div>
+              <strong>Live System &amp; Service Monitor</strong>
+              <span>Track CPU, RAM, Disk C: and start/stop/configure Windows services.</span>
+            </div>
+          </div>
+          <div class="wf-item">
+            <i class="fa-solid fa-chart-line"></i>
+            <div>
+              <strong>Application Health Dashboard</strong>
+              <span>Inspect event loop lag, RSS/heap usage, request latency &amp; error rate.</span>
+            </div>
+          </div>
+          <div class="wf-item">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <div>
+              <strong>Flexible Plans &amp; Deployments</strong>
+              <span>Freemium, Basic, Pro &amp; Max tiers plus Docker, K8s, Cloud, Serverless &amp; Android.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="welcome-actions">
+          <button id="welcome-start-btn" class="welcome-primary-btn">
+            <i class="fa-solid fa-rocket"></i> Launch Monitor
+          </button>
+          <div class="welcome-secondary-row">
+            <button id="welcome-health-btn" class="welcome-sec-btn">Health Dashboard</button>
+            <button id="welcome-plans-btn" class="welcome-sec-btn">Compare Tiers</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- Toast Container -->

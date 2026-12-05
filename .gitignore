@@ -1,4 +1,79 @@
-/node_modules
-/dist
+# Dependencies
+node_modules/
+jspm_packages/
+
+# Build & Release Outputs
+dist/
+out/
+build/
+release/
+*.exe
+*.msi
+*.dmg
+*.pkg
+*.deb
+*.rpm
+*.AppImage
+
+# Logs & Runtime Temp Files
+logs/
 *.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+temp-gen-cert.ps1
+*.tmp
+*.temp
+
+# Certificates & Secrets
+.env
+.env.*
+!.env.example
+certs/*.pfx
+certs/*.p12
+certs/*.pem
+certs/*.key
+*.pfx
+*.p12
+*.pem
+*.key
+
+# Test & Coverage
+coverage/
+.nyc_output/
+
+# Serverless & Cloud Deployment Artifacts
+.serverless/
+.vercel/
+.terraform/
+*.tfstate
+*.tfstate.*
+
+# Android / Gradle (deploy/android)
+deploy/android/.gradle/
+deploy/android/build/
+deploy/android/app/build/
+deploy/android/local.properties
+deploy/android/.idea/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.keystore
+*.jks
+
+# OS & Editor Artifacts
 .DS_Store
+.AppleDouble
+.LSOverride
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.vscode/
+.idea/
+*.swp
+*.swo
+*~

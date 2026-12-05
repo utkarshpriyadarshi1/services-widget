@@ -1,0 +1,24 @@
+[Unit]
+Description=ServicePulse System Monitor & Health Metrics Backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=servicepulse
+Group=servicepulse
+WorkingDirectory=/opt/servicepulse
+Environment=NODE_ENV=production
+Environment=PORT=3000
+Environment=HOST=127.0.0.1
+Environment=SERVICEPULSE_MODE=cloud-server
+Environment=SERVICEPULSE_TIER=pro
+ExecStart=/usr/bin/node /opt/servicepulse/server.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

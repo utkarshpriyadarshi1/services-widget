@@ -1,0 +1,35 @@
+service: servicepulse-serverless
+
+frameworkVersion: "3"
+
+provider:
+  name: aws
+  runtime: nodejs22.x
+  region: us-east-1
+  memorySize: 256
+  timeout: 10
+  environment:
+    SERVICEPULSE_MODE: serverless
+    SERVICEPULSE_TIER: max
+
+package:
+  patterns:
+    - "!node_modules/**"
+    - "!dist/**"
+    - "!deploy/android/**"
+    - "package.json"
+    - "server.js"
+    - "health-metrics.js"
+    - "tiers.js"
+    - "deploy/serverless/handler.js"
+
+functions:
+  api:
+    handler: deploy/serverless/handler.handler
+    events:
+      - httpApi:
+          path: /
+          method: GET
+      - httpApi:
+          path: /{proxy+}
+          method: ANY

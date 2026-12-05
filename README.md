@@ -4,56 +4,20 @@
 [![Platform: Windows](https://img.shields.us/badge/Platform-Windows-blue.svg)](#)
 [![Framework: Electron](https://img.shields.us/badge/Framework-Electron-brightgreen.svg)](https://www.electronjs.org/)
 
-An elegant, glassmorphic Windows Taskbar Tray Widget that provides real-time system monitoring and comprehensive Windows services control directly from your system tray. 
+An elegant, glassmorphic Windows Taskbar Tray Widget and cross-platform monitoring backend that provides real-time system monitoring, application health telemetry, Windows services control, tiered plans, and optional multi-environment deployments.
 
-Built with Electron (Node.js) and powered by highly optimized, non-WMI PowerShell queries, the app runs in a headless state when closed (using exactly **0% CPU** and **30MB RAM**) and reveals itself as a native, Fluent-design overlay panel when the tray icon is clicked.
+Built with Electron (Node.js) and zero-dependency native Node HTTP/PowerShell modules, the desktop widget runs in a headless state when closed and reveals itself as a Fluent-design overlay panel from the system tray.
 
 ---
 
 ## ✨ Features
 
 - **Real-Time System Monitoring**: Circular dashboard rings display CPU, RAM (Memory), and Disk C:\ usage percentages alongside active system uptime.
-- **Service Control Center**: Toggle states (Start/Stop) and restart Windows services instantly.
-- **Startup Mode Configuration**: Configure service startup behaviors (`Automatic`, `Manual`, `Disabled`) via inline dropdown selectors.
-- **Fast Live Search & Filter**: Search services instantly in-memory as you type. Narrow down results using quick filter tabs (`All`, `Running`, `Stopped`).
-- **Resource-Optimized Active Polling**: When the widget is hidden, all statistical and service timers are cleared. Polling only resumes when you open the panel, protecting your system's gaming and compute performance.
-- **WMI-Immunity**: Implements pure .NET assembly calls (`[System.IO.DriveInfo]`) and direct Win32 Service Controller queries (`sc.exe queryex`) to query disk space and process PIDs, bypassing common WMI-access restrictions.
-- **Automatic Self-Elevation (UAC)**: Service modifications require Administrator rights. The app automatically detects privileges on launch and prompts for elevation via a standard Windows UAC dialog if started in user mode.
-- **Sleek Windows 11 Fluent Design**: Frameless transparent window utilizing glassmorphism (`backdrop-filter`) and Font Awesome icons. Dismisses instantly when clicking outside.
-
----
-
-## 🛠️ Architecture
-
-```
-                      +-----------------------------+
-                      |      System Tray Icon       |
-                      +--------------+--------------+
-                                     |
-                                 Left Click
-                                     v
-                      +--------------+--------------+
-                      |      main.js (Headless)     |
-                      +--------------+--------------+
-                                     |
-                             Spawns/Positions
-                                     v
-                      +--------------+--------------+
-                      |  Frameless transparent Win  |
-                      +--------------+--------------+
-                                     |
-                                Preload IPC
-                                     v
-                      +--------------+--------------+
-                      |      index.html/css/js      |
-                      +--------------+--------------+
-                                     |
-                        Powershell / .NET cmdlets
-                                     v
-                      +--------------+--------------+
-                      |         Windows OS          |
-                      +-----------------------------+
-```
+- **Service Control Center**: Start, Stop, Restart, and configure startup modes (`Automatic`, `Manual`, `Disabled`) for Windows services.
+- **Application Health Metrics & Dashboard**: Tracks process RSS & V8 heap memory, event loop lag, IPC/HTTP request counts, latency, error rates, and recent error logs (plus Prometheus `/metrics` and web `/dashboard`).
+- **Welcome Pages (Frontend & Backend)**: First-launch onboarding welcome guide in the Electron frontend (`Welcome` tab) and an HTML/JSON welcome portal on the HTTP backend (`GET /`, `/welcome`, `/api/welcome`).
+- **Pricing Tiers (`Freemium`, `Basic`, `Pro`, `Max`)**: Interactive plan comparison and tier switching in both the desktop UI (`Plans` tab) and backend API (`/api/tiers`, `/api/tiers/select`).
+- **WMI-Immunity & UAC Elevation**: Uses pure .NET (`[System.IO.DriveInfo]`) and `sc.exe queryex`, with automatic UAC elevation support.
 
 ---
 
@@ -61,58 +25,83 @@ Built with Electron (Node.js) and powered by highly optimized, non-WMI PowerShel
 
 ### Prerequisites
 
-- **OS**: Windows 10 or 11
-- **Node.js**: `v18.x` or higher (includes `npm`)
+- **OS**: Windows 10 or 11 (for Desktop/Services control) or Linux/macOS (for Backend/Container modes)
+- **Node.js**: `v18.x` or higher (`v22.x` recommended)
 
-### Developer Installation
+### Local Development
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/yourusername/service-pulse.git
-   cd service-pulse
-   ```
+```bash
+npm install
+npm test          # Run automated unit & integration tests
+npm start         # Launch Electron Desktop Widget
+npm run server    # Launch standalone HTTP Backend (port 3000)
+```
 
-2. Install dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Launch in development mode:
-   ```bash
-   npm start
-   ```
+Backend URLs when running `npm run server`:
+- Welcome Page: `http://localhost:3000/welcome` (JSON at `/api/welcome`)
+- Health Dashboard: `http://localhost:3000/dashboard`
+- Health Probes: `/health`, `/healthz`, `/readyz`
+- App Health JSON & Prometheus: `/api/health`, `/metrics`
+- Pricing Tiers API: `/api/tiers`
 
 ---
 
-## 📦 Building Releases
+## 📦 Optional Deployments
 
-This project uses `electron-builder` to package code into Windows executables.
-
-To compile a production release and automatically open the output `dist/` directory in Windows File Explorer:
+### 1. Native Desktop App Executable (Windows)
+Builds NSIS installer and standalone Portable `.exe` in `dist/`:
 ```bash
+npm run dist
+# Or bump patch version, build, and open dist/
 npm run build
 ```
 
-Alternatively, you can compile without automatically opening File Explorer:
+### 2. Docker Container
 ```bash
-npm run dist
+docker compose up --build -d
+# Or build directly
+docker build -t servicepulse-backend:latest .
+docker run -p 3000:3000 servicepulse-backend:latest
 ```
 
-To manually open the `dist/` output directory:
+### 3. Kubernetes Pod / Deployment
+- Standalone Pod (`deploy/k8s/pod.yaml`):
+  ```bash
+  kubectl apply -f deploy/k8s/pod.yaml
+  ```
+- Production Deployment + ConfigMap + ClusterIP Service (`deploy/k8s/deployment.yaml`):
+  ```bash
+  kubectl apply -f deploy/k8s/deployment.yaml
+  ```
+
+### 4. Cloud Server (Linux VM + systemd + Nginx)
+Files in `deploy/cloud/`:
+- `deploy/cloud/servicepulse.service`
+- `deploy/cloud/nginx.conf`
+- `deploy/cloud/deploy-vm.sh`
 ```bash
-npm run open:dist
+bash deploy/cloud/deploy-vm.sh
 ```
 
-These commands package the app as a single standalone executable:
-- **`dist/ServicePulse Portable.exe`**: Portable and requires **no installation**.
-- **Natively Elevated**: Automatically requests Administrator privileges on startup via a Windows UAC prompt.
+### 5. Serverless (AWS Lambda / Vercel)
+Files in `deploy/serverless/`:
+- `deploy/serverless/handler.js`
+- `deploy/serverless/serverless.yml`
+- `deploy/serverless/vercel.json`
+
+### 6. Native Android App (Kotlin + Jetpack Compose)
+Located in `deploy/android/` (see `deploy/android/README.md`). Connects to the ServicePulse backend to view Welcome, Health Metrics, Services, and Pricing Tiers.
+```bash
+cd deploy/android
+gradle assembleDebug
+```
 
 ---
 
 ## 🤝 Contributing
 
-Contributions are welcome! Please review the [CONTRIBUTING.md](CONTRIBUTING.md) guidelines for instructions on raising issues and opening pull requests.
+Contributions are welcome! Please review [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the MIT License - see [LICENSE](LICENSE).

@@ -1,0 +1,10 @@
+node_modules
+dist
+certs
+.git
+.gitignore
+*.log
+*.exe
+*.pfx
+deploy/android
+temp-gen-cert.ps1
